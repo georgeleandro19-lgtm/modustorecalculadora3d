@@ -1,6 +1,6 @@
-# Preço 3D (app Android)
+# Modu Store Lab (app Android)
 
-Calculadora de preço de venda para peças impressas em 3D. O GitHub compila o APK sozinho.
+Calculadora de preço de venda para peças impressas em 3D, com a identidade da Modu Store Lab. O GitHub compila o APK sozinho a cada alteração enviada.
 
 ## Como gerar o APK
 
@@ -18,11 +18,15 @@ Calculadora de preço de venda para peças impressas em 3D. O GitHub compila o A
 
 1. Passe o `app-debug.apk` para o celular (WhatsApp, e-mail, cabo ou Drive).
 2. Abra o arquivo. O Android vai pedir para permitir instalar apps de fonte desconhecida. Permita só para esse app.
-3. Pronto, o ícone "Preço 3D" aparece no celular.
+3. Pronto, o ícone da Modu Store Lab aparece no celular.
 
 ## Observações
 
 - Os valores salvos ficam só no celular em que você usa o app.
-- Funciona sem internet. Sem internet as fontes caem para a fonte padrão do Android.
-- Para mudar a calculadora, edite `www/index.html` no GitHub. Cada alteração gera um APK novo.
+- Funciona sem internet. As fontes estão dentro do app.
+- Para mudar a calculadora, edite os arquivos da pasta `www` (`index.html`, `app.css` e `app.js`) no GitHub. Cada alteração gera um APK novo.
 - Esse APK é para uso seu. Para publicar na Play Store seria preciso assinar o app com uma chave própria.
+
+## Atualizar o app já instalado
+
+A partir desta versão, todos os APKs saem assinados com a mesma chave (`debug.keystore`). Assim cada APK novo instala por cima do anterior e mantém as peças salvas. Só o primeiro APK desta versão precisa de um passo a mais: desinstale o app antigo antes de instalar, porque ele foi assinado com outra chave.
