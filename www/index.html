@@ -6,6 +6,10 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#3a6af6">
 <title>Modu Store Lab</title>
+<meta name="description" content="Calculadora de preço de venda para peças impressas em 3D da Modu Store Lab: filamento por cor, energia, taxas da Shopee, impostos, margem, kits e encomendas.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -33,6 +37,25 @@
   <h1 id="topTitle">Peça</h1>
   <svg class="tb-mark" viewBox="0 0 131 206" aria-hidden="true"><use href="#i-nozzle"/></svg>
 </header>
+
+<!-- Menu lateral (só aparece em telas largas) -->
+<aside class="sidebar" id="sidebar" aria-label="Menu">
+  <a class="sb-brand" href="#inicio" data-nav="side" data-screen="inicio"><img src="img/modu-logo-white.png" alt="Modu Store Lab" width="939" height="335"></a>
+  <nav class="sb-nav">
+    <a href="#inicio" data-nav="side" data-screen="inicio"><svg class="ic"><use href="#i-home"/></svg>Início</a>
+    <span class="sb-group">Calcular</span>
+    <a href="#peca" data-nav="side" data-screen="peca"><svg class="ic"><use href="#i-box"/></svg>Peça</a>
+    <a href="#preco" data-nav="side" data-screen="preco"><svg class="ic"><use href="#i-tag"/></svg>Preço</a>
+    <span class="sb-group">Explorar</span>
+    <a href="#margens" data-nav="side" data-screen="margens"><svg class="ic"><use href="#i-percent"/></svg>Margens</a>
+    <a href="#kits" data-nav="side" data-screen="kits"><svg class="ic"><use href="#i-layers"/></svg>Kits</a>
+    <a href="#encomenda" data-nav="side" data-screen="encomenda"><svg class="ic"><use href="#i-clip"/></svg>Encomenda</a>
+    <span class="sb-group">Seu espaço</span>
+    <a href="#salvas" data-nav="side" data-screen="salvas"><svg class="ic"><use href="#i-bookmark"/></svg>Salvas</a>
+    <a href="#ajustes" data-nav="side" data-screen="ajustes"><svg class="ic"><use href="#i-sliders"/></svg>Ajustes</a>
+  </nav>
+  <p class="sb-foot">Calculadora de preço para impressão 3D. Os valores ficam salvos só neste navegador.</p>
+</aside>
 
 <main class="app">
 

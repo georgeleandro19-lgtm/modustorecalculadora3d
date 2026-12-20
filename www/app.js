@@ -40,6 +40,9 @@
     document.querySelectorAll("#bottomnav a").forEach(function (a) {
       if (a.getAttribute("data-nav") === NAV_DE[h]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    document.querySelectorAll("#sidebar a[data-screen]").forEach(function (a) {
+      if (a.getAttribute("data-screen") === h) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     window.scrollTo(0, 0);
   }
   function profundidade() { return (history.state && history.state.n) || 0; }
@@ -523,4 +526,10 @@
   pintar(); lista();
   try { history.replaceState({ n: 0 }, "", location.hash || "#inicio"); } catch (e) {}
   rota();
+
+  // No site, o navegador pode instalar o app e guardar os arquivos para usar offline.
+  // No app Android (endereço localhost) os arquivos já vão dentro do APK.
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && location.hostname !== "localhost") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
 })();

@@ -30,3 +30,14 @@ Calculadora de preço de venda para peças impressas em 3D, com a identidade da 
 ## Atualizar o app já instalado
 
 A partir desta versão, todos os APKs saem assinados com a mesma chave (`debug.keystore`). Assim cada APK novo instala por cima do anterior e mantém as peças salvas. Só o primeiro APK desta versão precisa de um passo a mais: desinstale o app antigo antes de instalar, porque ele foi assinado com outra chave.
+
+## Versão para site (computador)
+
+A pasta `www` é também o site. Em telas largas ele mostra um menu lateral e as telas em colunas. Pelo navegador (Chrome ou Edge) dá para instalar como app, pelo ícone na barra de endereço, e ele abre em janela própria e funciona sem internet.
+
+Para colocar no ar, escolha um caminho:
+
+1. **Arrastar e soltar (mais simples, grátis).** Em app.netlify.com/drop, arraste a pasta `www` (ou o conteúdo do arquivo `modu-store-lab-site.zip` descompactado). Você recebe um endereço na hora.
+2. **GitHub Pages.** No plano grátis o GitHub só publica site de repositório público. Se o repositório for público, ou se o seu plano permitir, vá em Settings > Pages > Source: GitHub Actions, depois em Actions > "Publicar o site" > Run workflow. O endereço fica no formato `https://seu-usuario.github.io/nome-do-repositorio/`.
+
+Sempre que a calculadora mudar, publique de novo.
