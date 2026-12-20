@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preço 3D</title>
+<meta name="theme-color" content="#c0481a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  /* Layout: formulário em seções recolhíveis à esquerda, resultado fixo à direita; opções de margem, kits e lista salva abaixo. */
+  :root {
+    --bg: #eceff2;
+    --surface: #ffffff;
+    --surface-2: #e4e8ec;
+    --ink: #1a1d21;
+    --ink-soft: #5a6470;
+    --line: #d2d8de;
+    --accent: #c0481a;
+    --accent-ink: #ffffff;
+    --good: #1f8a5b;
+    --bad: #b3261e;
+    --s1: #c0481a; --s2: #e08a4f; --s3: #f0bf99; --s4: #5b6b8c; --s5: #98a6c2; --s6: #b58bc5; --s7: #7b4b8f; --s8: #2e9e6b;
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14171a; --surface: #1d2126; --surface-2: #272d33; --ink: #eceff2; --ink-soft: #9aa5b0; --line: #343b43;
+      --accent: #f0804a; --accent-ink: #1f0e05; --good: #4fc58d; --bad: #f0877f;
+      --s1: #f0804a; --s2: #c76a35; --s3: #8a4a28; --s4: #8da0c6; --s5: #5d6c8a; --s6: #8a5fa0; --s7: #c79ad8; --s8: #4fc58d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14171a; --surface: #1d2126; --surface-2: #272d33; --ink: #eceff2; --ink-soft: #9aa5b0; --line: #343b43;
+    --accent: #f0804a; --accent-ink: #1f0e05; --good: #4fc58d; --bad: #f0877f;
+    --s1: #f0804a; --s2: #c76a35; --s3: #8a4a28; --s4: #8da0c6; --s5: #5d6c8a; --s6: #8a5fa0; --s7: #c79ad8; --s8: #4fc58d;
+    color-scheme: dark;
+  }
+  html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+    padding-block: 24px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--font-display); font-size: 1.05rem; margin: 0 0 12px; }
+  .sub { color: var(--ink-soft); margin: 6px 0 0; max-width: 64ch; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 780px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+  details.group { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  details.group:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  details.group > summary { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; cursor: pointer; padding: 2px 0 10px; list-style-position: inside; }
+  .note { color: var(--ink-soft); font-size: 0.84rem; margin: 0 0 12px; max-width: 70ch; }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 6px; }
+  @media (max-width: 420px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+  .full { grid-column: 1 / -1; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); min-width: 0; }
+  .hint { font-size: 0.78rem; font-weight: 400; color: var(--ink-soft); }
+  .hint b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .inp { position: relative; display: flex; align-items: center; }
+  .inp span { position: absolute; left: 10px; color: var(--ink-soft); font-size: 0.9rem; pointer-events: none; }
+  .inp span.end { left: auto; right: 10px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; min-width: 0; font-variant-numeric: tabular-nums;
+  }
+  input:disabled { opacity: 0.6; }
+  .inp.money input { padding-left: 32px; }
+  .inp.suf input { padding-right: 34px; }
+  .inp.suf.wide input { padding-right: 44px; }
+  input:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .check { flex-direction: row; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--ink); font-weight: 400; }
+  .check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+  .filas { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .frow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .frow .fn, .frow .f-info { grid-column: 1 / -1; }
+  .frow button.link { padding-bottom: 10px; }
+  .tiers { display: flex; flex-direction: column; gap: 10px; }
+  .trow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .trow label { font-size: 0.74rem; }
+  .trow input { padding: 8px 8px; font-size: 0.92rem; }
+  .trow .inp.money input { padding-left: 28px; }
+  .trow .inp span { left: 8px; font-size: 0.82rem; }
+  .trow .inp span.end { left: auto; right: 8px; }
+  .trow .inp.suf input { padding-right: 26px; }
+  .callout { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; color: var(--ink-soft); margin-top: 10px; }
+
+  .result { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
+  @media (max-width: 780px) { .result { position: static; } }
+  .price-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+  .price { font-family: var(--font-display); font-weight: 700; font-size: 2.8rem; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--accent); overflow-wrap: anywhere; }
+  .why { color: var(--ink-soft); font-size: 0.85rem; margin-top: 4px; }
+  .kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+  .kpi b { display: block; font-family: var(--font-display); font-size: 1.1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .kpi small { color: var(--ink-soft); font-size: 0.75rem; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  .bar { display: flex; height: 16px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
+  .bar i { display: block; min-width: 0; }
+  .legend { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; font-size: 0.86rem; }
+  .legend .dot { width: 12px; height: 12px; border-radius: 3px; }
+  .legend .v { font-variant-numeric: tabular-nums; text-align: right; }
+  .legend .p { font-variant-numeric: tabular-nums; color: var(--ink-soft); width: 52px; text-align: right; }
+  .legend li.total { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 600; }
+  .corlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .corlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; font-size: 0.86rem; align-items: baseline; }
+  .corlist .g, .corlist .c { font-variant-numeric: tabular-nums; text-align: right; }
+  .corlist .g { color: var(--ink-soft); }
+  .corlist li.total { border-top: 1px solid var(--line); padding-top: 6px; font-weight: 600; }
+  .alert { background: color-mix(in srgb, var(--bad) 14%, var(--surface)); border: 1px solid var(--bad); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+  .lines { display: flex; flex-direction: column; gap: 4px; font-size: 0.86rem; color: var(--ink-soft); }
+  .lines b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; font-weight: 600; font-size: 0.92rem; border-radius: 6px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.link { border: 0; background: none; color: var(--accent); padding: 4px 6px; font-weight: 500; }
+  button.link.del { color: var(--bad); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 480px; }
+  table.wide { min-width: 700px; }
+  table.kit { min-width: 740px; }
+  th, td { text-align: right; padding: 9px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; }
+  th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 600; white-space: normal; }
+  tr.on td { background: var(--surface-2); }
+  tr.meta td { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font-weight: 600; }
+  .tag { font-size: 0.74rem; font-weight: 500; color: var(--ink-soft); margin-left: 6px; }
+  .empty { color: var(--ink-soft); margin: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .head h2 { margin: 0; }
+  .toast { color: var(--good); font-size: 0.85rem; min-height: 1.2em; }
+  .kitfields { max-width: 560px; margin-bottom: 8px; }
+  .fields.encfields { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 12px; }
+  .kpis.k4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 12px; }
+  #encres .lines { margin-bottom: 14px; }
+  #encres h3 { font-family: var(--font-display); font-size: 0.95rem; margin: 0 0 8px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Preço de peças impressas em 3D</h1>
+    <p class="sub">Coloque cada cor de filamento com o preço do kg e as gramas usadas. A calculadora acha o custo de cada grama, soma energia, desgaste, falhas, embalagem e taxas da Shopee, e sugere o preço que entrega a margem que você quer. Mais abaixo ela monta os preços de kits.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-label="Dados da peça">
+      <details class="group" open>
+        <summary>Peça e filamento</summary>
+        <div class="fields">
+          <label class="full">Nome da peça
+            <input type="text" id="nome" value="Suporte de controle (exemplo)">
+          </label>
+          <div class="full">
+            <p class="note">Filamentos da peça. Cada cor tem o seu preço por kg e as gramas que ela usa.</p>
+            <div class="filas" id="filas"></div>
+            <button type="button" id="addcor">+ Adicionar cor</button>
+          </div>
+          <label class="full">Gramas extras de suporte, purga e brim
+            <span class="inp suf"><input type="number" id="extra" inputmode="decimal" step="0.1" min="0" value="6"><span class="end">g</span></span>
+            <span class="hint">Material que sai do fatiador além da peça. Entra pelo preço médio do kg das cores acima.</span>
+          </label>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>Impressão</summary>
+        <div class="fields">
+          <label>Tempo da mesa inteira
+            <span class="inp suf"><input type="number" id="horas" inputmode="decimal" step="0.1" min="0" value="3.5"><span class="end">h</span></span>
+          </label>
+          <label>Peças por mesa
+            <span class="inp"><input type="number" id="pecas" inputmode="numeric" step="1" min="1" value="1"></span>
+            <span class="hint">Tempo e energia são divididos entre as peças.</span>
+          </label>
+          <label>Consumo médio da impressora
+            <span class="inp suf"><input type="number" id="watts" inputmode="decimal" step="1" min="0" value="120"><span class="end">W</span></span>
+          </label>
+          <label>Preço do kWh
+            <span class="inp money"><span>R$</span><input type="number" id="tarifa" inputmode="decimal" step="0.01" min="0" value="0.95"></span>
+            <span class="hint">Veja na sua conta de luz.</span>
+          </label>
+          <label>Desgaste da impressora por hora
+            <span class="inp money"><span>R$</span><input type="number" id="desgaste" inputmode="decimal" step="0.01" min="0" value="1.50"></span>
+            <span class="hint">Valor da impressora ÷ horas de vida útil. Ex.: R$ 2.400 ÷ 2.000 h = R$ 1,20.</span>
+          </label>
+          <label>Perda por falhas
+            <span class="inp suf"><input type="number" id="falha" inputmode="decimal" step="0.1" min="0" max="90" value="5"><span class="end">%</span></span>
+            <span class="hint">Parte das impressões que dá errado e vai para o lixo.</span>
+          </label>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>Outros custos por venda</summary>
+        <div class="fields">
+          <label>Acabamento por peça
+            <span class="inp suf wide"><input type="number" id="minutos" inputmode="decimal" step="1" min="0" value="10"><span class="end">min</span></span>
+          </label>
+          <label>Valor da sua hora
+            <span class="inp money"><span>R$</span><input type="number" id="valorhora" inputmode="decimal" step="0.01" min="0" value="20"></span>
+          </label>
+          <label>Embalagem
+            <span class="inp money"><span>R$</span><input type="number" id="embalagem" inputmode="decimal" step="0.01" min="0" value="2.50"></span>
+            <span class="hint">Uma por venda, mesmo no kit.</span>
+          </label>
+          <label>Outros materiais por peça
+            <span class="inp money"><span>R$</span><input type="number" id="outros" inputmode="decimal" step="0.01" min="0" value="1.20"></span>
+            <span class="hint">Parafuso, ímã, cola, tinta, etiqueta.</span>
+          </label>
+          <label class="full">Envio pago por você
+            <span class="inp money"><span>R$</span><input type="number" id="frete" inputmode="decimal" step="0.01" min="0" value="0"></span>
+            <span class="hint">Deixe 0 se a Shopee cobra o frete do cliente ou desconta de outra forma. Um por venda.</span>
+          </label>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>Shopee e impostos</summary>
+        <div class="fields">
+          <label class="full">Como calcular a taxa da Shopee
+            <select id="modo">
+              <option value="auto">Automático por faixa de preço (tabela abaixo)</option>
+              <option value="manual">Manual (uma comissão e uma taxa fixa)</option>
+            </select>
+          </label>
+          <label id="boxCom" hidden>Comissão da Shopee
+            <span class="inp suf"><input type="number" id="comissao" inputmode="decimal" step="0.01" min="0" value="14"><span class="end">%</span></span>
+          </label>
+          <label id="boxFix" hidden>Taxa fixa por venda
+            <span class="inp money"><span>R$</span><input type="number" id="taxafixa" inputmode="decimal" step="0.01" min="0" value="16"></span>
+          </label>
+          <label>Extras da Shopee
+            <span class="inp suf"><input type="number" id="extras" inputmode="decimal" step="0.01" min="0" value="0"><span class="end">%</span></span>
+            <span class="hint">Frete grátis, campanhas, cupons pagos por você.</span>
+          </label>
+          <label>Impostos
+            <span class="inp suf"><input type="number" id="imposto" inputmode="decimal" step="0.01" min="0" value="4"><span class="end">%</span></span>
+          </label>
+        </div>
+        <div id="boxTiers">
+          <p class="note">Tabela de taxas por faixa. A calculadora usa a faixa em que o preço final cai. Pode editar.</p>
+          <div class="tiers" id="tiers"></div>
+          <p class="callout">Estas faixas vieram de um site de terceiros (tabela de março de 2026). Outro site informa uma taxa fixa menor, de até R$ 7. Confira na Central do Vendedor da Shopee e ajuste aqui.</p>
+        </div>
+      </details>
+
+      <details class="group" open>
+        <summary>Meta de lucro</summary>
+        <div class="fields">
+          <label>Margem de lucro desejada
+            <span class="inp suf"><input type="number" id="margem" inputmode="decimal" step="0.01" min="0" value="30"><span class="end">%</span></span>
+            <span class="hint">Percentual do preço de venda que fica de lucro.</span>
+          </label>
+          <label>Lucro mínimo por hora de máquina
+            <span class="inp money"><span>R$</span><input type="number" id="horaalvo" inputmode="decimal" step="0.01" min="0" value="0"></span>
+            <span class="hint">Opcional. Peças demoradas e baratas ficam caras de fazer. Deixe 0 para ignorar.</span>
+          </label>
+          <label>Desconto que você quer poder dar
+            <span class="inp suf"><input type="number" id="desconto" inputmode="decimal" step="0.01" min="0" max="90" value="10"><span class="end">%</span></span>
+            <span class="hint">Gera o preço de tabela para anunciar “de/por”.</span>
+          </label>
+          <label class="check"><input type="checkbox" id="arredonda" checked> Arredondar para terminar em ,90</label>
+        </div>
+      </details>
+    </section>
+
+    <aside class="panel result" aria-live="polite">
+      <div>
+        <div class="price-label">Preço de venda sugerido</div>
+        <div class="price" id="preco">R$ 0,00</div>
+        <div class="why" id="why"></div>
+      </div>
+      <div id="alerta" class="alert" hidden></div>
+      <div class="kpis">
+        <div class="kpi"><small>Lucro por venda</small><b id="lucro">–</b></div>
+        <div class="kpi"><small>Margem real</small><b id="mreal">–</b></div>
+        <div class="kpi"><small>Lucro por hora de máquina</small><b id="porhora">–</b></div>
+        <div class="kpi"><small>Preço mínimo (lucro zero)</small><b id="equil">–</b></div>
+      </div>
+      <div>
+        <h2>Para onde vai cada real</h2>
+        <div class="bar" id="bar" role="img" aria-label="Composição do preço de venda"></div>
+        <ul class="legend" id="legend"></ul>
+      </div>
+      <div>
+        <h2>Filamento por cor</h2>
+        <ul class="corlist" id="cores"></ul>
+      </div>
+      <div class="lines">
+        <div id="linhaTaxa"></div>
+        <div id="linhaTabela"></div>
+        <div id="linhaCusto"></div>
+      </div>
+      <div class="btns">
+        <button class="primary" id="salvar" type="button">Salvar na lista</button>
+        <button id="novo" type="button">Nova peça</button>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel" aria-label="Opções de preço">
+    <h2>Opções de preço por margem</h2>
+    <p class="note">Mesmos custos e taxas, trocando só a margem. Vale como régua para promoção, preço normal e preço premium.</p>
+    <div class="tablewrap" id="opcoes"></div>
+  </section>
+
+  <section class="panel" aria-label="Kits">
+    <h2>Kits com várias unidades</h2>
+    <p class="note">No kit você paga uma embalagem, um envio e uma taxa fixa da Shopee só, mesmo vendendo várias peças. Isso abre espaço para dar desconto e ainda ganhar a sua margem. A coluna do desconto máximo mostra até onde dá para ir.</p>
+    <div class="fields kitfields">
+      <label>Quantidades dos kits
+        <input type="text" id="kitqtd" value="2, 3, 5, 10" inputmode="text" autocomplete="off">
+        <span class="hint">Separe por vírgula. Até 8 kits.</span>
+      </label>
+      <label>Desconto que você quer dar no kit
+        <span class="inp suf"><input type="number" id="kitdesc" inputmode="decimal" step="0.01" min="0" max="90" value="5"><span class="end">%</span></span>
+        <span class="hint">Sobre o preço de comprar as peças avulsas.</span>
+      </label>
+    </div>
+    <div class="tablewrap" id="kits"></div>
+  </section>
+
+  <section class="panel" aria-label="Encomenda sob medida">
+    <h2>Encomenda sob medida</h2>
+    <p class="note">Orçamento para pedido fora da Shopee. Não tem comissão de marketplace, mas tem taxa de pagamento, o tempo de modelagem e o pedido mínimo. A modelagem é um custo fixo, então pedidos pequenos ficam mais caros por peça. Usa o filamento, a energia, os impostos e a margem preenchidos acima.</p>
+    <div class="fields encfields">
+      <label>Quantidade do pedido
+        <span class="inp"><input type="number" id="encn" inputmode="numeric" step="1" min="1" value="8"></span>
+      </label>
+      <label>Modelagem e preparo do arquivo
+        <span class="inp suf"><input type="number" id="enchoras" inputmode="decimal" step="0.1" min="0" value="1.5"><span class="end">h</span></span>
+        <span class="hint">Ajustar o modelo, fatiar e testar. Cobrado uma vez no pedido.</span>
+      </label>
+      <label>Valor da hora de modelagem
+        <span class="inp money"><span>R$</span><input type="number" id="encvh" inputmode="decimal" step="0.01" min="0" value="40"></span>
+      </label>
+      <label>Pedido mínimo
+        <span class="inp money"><span>R$</span><input type="number" id="encmin" inputmode="decimal" step="0.01" min="0" value="60"></span>
+        <span class="hint">Abaixo disso o pedido não compensa. Deixe 0 para ignorar.</span>
+      </label>
+      <label>Taxa de pagamento
+        <span class="inp suf"><input type="number" id="encpag" inputmode="decimal" step="0.01" min="0" value="4.99"><span class="end">%</span></span>
+        <span class="hint">Use 0 se o cliente paga por Pix sem tarifa.</span>
+      </label>
+      <label>Acréscimo por urgência ou complexidade
+        <span class="inp suf"><input type="number" id="encurg" inputmode="decimal" step="0.01" min="0" value="0"><span class="end">%</span></span>
+      </label>
+      <label>Sinal para começar
+        <span class="inp suf"><input type="number" id="encsinal" inputmode="decimal" step="1" min="0" max="100" value="50"><span class="end">%</span></span>
+      </label>
+      <label>Quantidades para comparar
+        <input type="text" id="encqtd" value="1, 5, 10, 25, 50" inputmode="text" autocomplete="off">
+        <span class="hint">Separe por vírgula. Até 8.</span>
+      </label>
+    </div>
+    <div id="encres"></div>
+  </section>
+
+  <section class="panel" aria-label="Peças salvas">
+    <div class="head">
+      <h2>Peças salvas</h2>
+      <div class="btns"><button id="copiar" type="button">Copiar tabela</button></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div id="lista"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var NUM = ["extra","falha","horas","pecas","watts","tarifa","desgaste","minutos","valorhora","embalagem","outros","frete","comissao","taxafixa","extras","imposto","margem","horaalvo","desconto","kitdesc","encn","enchoras","encvh","encmin","encpag","encurg","encsinal"];
+  var TIER_DEF = [[0, 20, 4], [80, 14, 16], [100, 14, 20], [200, 14, 26]];
+  var FIL_DEF = [{ nome: "Preto PLA", kg: 95, g: 30 }, { nome: "Laranja PLA", kg: 110, g: 12 }];
+  var MAX_CORES = 6;
+  var el = {};
+  NUM.concat(["nome", "modo", "arredonda", "kitqtd", "encqtd"]).forEach(function (id) { el[id] = document.getElementById(id); });
+
+  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  var brl4 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  var pct1 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var pctN = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+  var produtos = [];
+  var atual = -1;
+
+  try { produtos = JSON.parse(localStorage.getItem("calc3d-produtos") || "[]"); if (!Array.isArray(produtos)) produtos = []; } catch (e) { produtos = []; }
+  function persistirLista() { try { localStorage.setItem("calc3d-produtos", JSON.stringify(produtos)); } catch (e) {} }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function set(id, t) { document.getElementById(id).textContent = t; }
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  function pos(v) { v = parseFloat(v); return isFinite(v) && v > 0 ? v : 0; }
+
+  // Linhas editáveis da tabela de faixas da Shopee
+  var tiersBox = document.getElementById("tiers");
+  TIER_DEF.forEach(function (t, i) {
+    var row = document.createElement("div");
+    row.className = "trow";
+    row.innerHTML =
+      '<label>A partir de<span class="inp money"><span>R$</span><input type="number" id="tlo' + i + '" inputmode="decimal" step="0.01" min="0" value="' + t[0] + '"' + (i === 0 ? " disabled" : "") + '></span></label>' +
+      '<label>Comissão<span class="inp suf"><input type="number" id="tcom' + i + '" inputmode="decimal" step="0.01" min="0" value="' + t[1] + '"><span class="end">%</span></span></label>' +
+      '<label>Taxa fixa<span class="inp money"><span>R$</span><input type="number" id="tfx' + i + '" inputmode="decimal" step="0.01" min="0" value="' + t[2] + '"></span></label>';
+    tiersBox.appendChild(row);
+  });
+
+  // Linhas de filamento, uma por cor
+  var filasBox = document.getElementById("filas");
+  function addRow(f) {
+    var row = document.createElement("div");
+    row.className = "frow";
+    row.innerHTML =
+      '<label class="fn">Cor ou filamento<input type="text" class="f-nome" autocomplete="off"></label>' +
+      '<label>Preço do kg<span class="inp money"><span>R$</span><input type="number" class="f-kg" inputmode="decimal" step="0.01" min="0"></span></label>' +
+      '<label>Gramas usadas<span class="inp suf"><input type="number" class="f-g" inputmode="decimal" step="0.1" min="0"><span class="end">g</span></span></label>' +
+      '<button type="button" class="link del f-del" aria-label="Remover esta cor">Remover</button>' +
+      '<div class="hint f-info"></div>';
+    row.querySelector(".f-nome").value = f.nome || "";
+    row.querySelector(".f-kg").value = f.kg === undefined ? "" : f.kg;
+    row.querySelector(".f-g").value = f.g === undefined ? "" : f.g;
+    filasBox.appendChild(row);
+  }
+  function setRows(list) { filasBox.innerHTML = ""; list.forEach(addRow); }
+
+  function lerFils() {
+    var out = [];
+    filasBox.querySelectorAll(".frow").forEach(function (r) {
+      out.push({ nome: r.querySelector(".f-nome").value.trim() || "Filamento", kg: pos(r.querySelector(".f-kg").value), g: pos(r.querySelector(".f-g").value) });
+    });
+    return out;
+  }
+  // Peças salvas antes das cores guardavam kg e peso únicos
+  function fils(d) {
+    if (d.filamentos && d.filamentos.length) return d.filamentos;
+    return [{ nome: "Filamento", kg: d.kg || 0, g: d.peso || 0 }];
+  }
+
+  function ler() {
+    var d = { nome: el.nome.value.trim() || "Peça sem nome", modo: el.modo.value, arredonda: el.arredonda.checked, kitqtd: el.kitqtd.value, encqtd: el.encqtd.value, tiers: [], filamentos: lerFils() };
+    NUM.forEach(function (k) { d[k] = num(k); });
+    d.pecas = Math.max(1, Math.round(d.pecas));
+    for (var i = 0; i < TIER_DEF.length; i++) d.tiers.push({ lo: i === 0 ? 0 : num("tlo" + i), com: num("tcom" + i), fixa: num("tfx" + i) });
+    d.tiers.sort(function (a, b) { return a.lo - b.lo; });
+    return d;
+  }
+
+  function carregar(d) {
+    el.nome.value = d.nome;
+    el.modo.value = d.modo || "auto";
+    el.arredonda.checked = !!d.arredonda;
+    if (d.kitqtd !== undefined) el.kitqtd.value = d.kitqtd;
+    if (d.encqtd !== undefined) el.encqtd.value = d.encqtd;
+    NUM.forEach(function (k) { if (d[k] !== undefined) el[k].value = d[k]; });
+    setRows(fils(d));
+    if (d.tiers) d.tiers.forEach(function (t, i) {
+      if (i >= TIER_DEF.length) return;
+      if (i > 0) document.getElementById("tlo" + i).value = t.lo;
+      document.getElementById("tcom" + i).value = t.com;
+      document.getElementById("tfx" + i).value = t.fixa;
+    });
+    pintar();
+  }
+
+  // Custos de n peças vendidas juntas. Embalagem e envio entram uma vez por venda.
+  function custos(d, n) {
+    n = n || 1;
+    var fs = fils(d);
+    var horasPeca = n * d.horas / Math.max(1, d.pecas);
+    var gCores = 0, cCores = 0;
+    fs.forEach(function (f) { gCores += f.g; cCores += f.g * f.kg / 1000; });
+    var kgMedio = gCores > 0 ? cCores / gCores * 1000 : (fs[0] ? fs[0].kg : 0);
+    var extraCusto = d.extra * kgMedio / 1000;
+    var material = n * (cCores + extraCusto);
+    var gramas = n * (gCores + d.extra);
+    var energia = horasPeca * d.watts / 1000 * d.tarifa;
+    var desgaste = horasPeca * d.desgaste;
+    var f = Math.min(d.falha, 90) / 100;
+    var prod0 = material + energia + desgaste;
+    var prod = prod0 / (1 - f);
+    var mao = n * d.minutos / 60 * d.valorhora;
+    var outros = d.embalagem + d.frete + n * d.outros;
+    return { horasPeca: horasPeca, gramas: gramas, material: material, energia: energia, desgaste: desgaste, falhas: prod - prod0, mao: mao, outros: outros, total: prod + mao + outros, cCores: cCores, gCores: gCores, extraCusto: extraCusto };
+  }
+
+  function arred(p, on) {
+    if (!on || p <= 0) return p;
+    var x = Math.floor(p) + 0.9;
+    if (x < p - 1e-9) x += 1;
+    return x;
+  }
+
+  function tiersDe(d) { return d.modo === "auto" ? d.tiers : [{ lo: 0, com: d.comissao, fixa: d.taxafixa }]; }
+
+  // Preço que entrega a margem m (em %), respeitando a faixa de taxa em que o preço cai.
+  function resolver(d, m, alvoH, n) {
+    n = n || 1;
+    var b = custos(d, n);
+    var tiers = tiersDe(d);
+    for (var i = 0; i < tiers.length; i++) {
+      var t = tiers[i];
+      var hi = i + 1 < tiers.length ? tiers[i + 1].lo : Infinity;
+      var pct = (d.imposto + d.extras + t.com) / 100;
+      var div = 1 - pct - m / 100;
+      if (div <= 0.0001) continue;
+      var p1 = (b.total + t.fixa) / div;
+      var p2 = alvoH > 0 ? (b.total + t.fixa + alvoH * b.horasPeca) / (1 - pct) : 0;
+      var p = arred(Math.max(p1, p2, t.lo), d.arredonda);
+      if (p >= hi) continue;
+      var com = p * t.com / 100, imp = p * d.imposto / 100, ext = p * d.extras / 100;
+      var lucro = p - b.total - t.fixa - com - imp - ext;
+      return {
+        erro: false, b: b, t: t, multi: tiers.length > 1, preco: p, com: com, imp: imp, ext: ext, fixa: t.fixa,
+        lucro: lucro, mreal: p > 0 ? lucro / p : 0, porHora: b.horasPeca > 0 ? lucro / b.horasPeca : 0,
+        porHoraDefine: p2 > p1 + 1e-9
+      };
+    }
+    return { erro: true, b: b };
+  }
+
+  // Lucro de um preço já escolhido
+  function avaliar(d, preco, n) {
+    var b = custos(d, n || 1), tiers = tiersDe(d), t = tiers[0];
+    for (var i = 0; i < tiers.length; i++) if (tiers[i].lo <= preco) t = tiers[i];
+    var lucro = preco - b.total - t.fixa - preco * (t.com + d.imposto + d.extras) / 100;
+    return { t: t, lucro: lucro, mreal: preco > 0 ? lucro / preco : 0, porHora: b.horasPeca > 0 ? lucro / b.horasPeca : 0 };
+  }
+
+  function pintar() {
+    var d = ler();
+    var manual = d.modo === "manual";
+    document.getElementById("boxCom").hidden = !manual;
+    document.getElementById("boxFix").hidden = !manual;
+    document.getElementById("boxTiers").hidden = manual;
+    try { localStorage.setItem("calc3d-form", JSON.stringify(d)); } catch (e) {}
+
+    // Informações de cada cor e controles das linhas
+    var rows = filasBox.querySelectorAll(".frow");
+    rows.forEach(function (r, i) {
+      var f = d.filamentos[i];
+      r.querySelector(".f-info").innerHTML = "Cada grama custa <b>" + brl4.format(f.kg / 1000) + "</b>. Esta cor na peça: <b>" + brl.format(f.g * f.kg / 1000) + "</b>.";
+      r.querySelector(".f-del").hidden = rows.length <= 1;
+    });
+    document.getElementById("addcor").disabled = rows.length >= MAX_CORES;
+
+    var b1 = custos(d, 1);
+    var cores = d.filamentos.map(function (f) { return { nome: f.nome, g: f.g, c: f.g * f.kg / 1000 }; });
+    if (d.extra > 0) cores.push({ nome: "Suporte, purga e brim", g: d.extra, c: b1.extraCusto });
+    var totCor = cores.reduce(function (s, x) { return s + x.c; }, 0), totG = cores.reduce(function (s, x) { return s + x.g; }, 0);
+    document.getElementById("cores").innerHTML = cores.map(function (x) {
+      return '<li><span>' + esc(x.nome) + '</span><span class="g">' + pctN.format(x.g) + ' g</span><span class="c">' + brl.format(x.c) + '</span></li>';
+    }).join("") + '<li class="total"><span>Total do filamento</span><span class="g">' + pctN.format(totG) + ' g</span><span class="c">' + brl.format(totCor) + '</span></li>';
+
+    var r = resolver(d, d.margem, d.horaalvo);
+    var alerta = document.getElementById("alerta");
+    var bar = document.getElementById("bar"), legend = document.getElementById("legend");
+    if (r.erro) {
+      set("preco", "–"); set("why", "");
+      ["lucro", "mreal", "porhora", "equil"].forEach(function (k) { set(k, "–"); });
+      ["linhaTaxa", "linhaTabela", "linhaCusto"].forEach(function (k) { set(k, ""); });
+      alerta.hidden = false;
+      alerta.textContent = "Impostos, taxas da Shopee e margem somam 100% ou mais do preço. Nesse caso nenhum preço fecha a conta. Reduza a margem ou os percentuais.";
+      bar.innerHTML = ""; legend.innerHTML = "";
+      opcoes(d); kits(d);
+      return;
+    }
+    alerta.hidden = true;
+    set("preco", brl.format(r.preco));
+    set("why", r.porHoraDefine ? "Preço definido pela meta de lucro por hora de máquina." : "Preço definido pela margem desejada.");
+    var l = document.getElementById("lucro"); l.textContent = brl.format(r.lucro); l.className = r.lucro >= 0 ? "pos" : "neg";
+    var m = document.getElementById("mreal"); m.textContent = pct1.format(r.mreal * 100) + "%"; m.className = r.mreal >= 0 ? "pos" : "neg";
+    var h = document.getElementById("porhora"); h.textContent = brl.format(r.porHora) + "/h"; h.className = r.porHora >= 0 ? "pos" : "neg";
+    var eq = resolver(d, 0, 0);
+    set("equil", eq.erro ? "–" : brl.format(eq.preco));
+
+    var b = r.b;
+    var itens = [
+      { n: "Filamento", v: b.material, c: "var(--s1)" },
+      { n: "Energia e desgaste da máquina", v: b.energia + b.desgaste, c: "var(--s2)" },
+      { n: "Reserva para falhas", v: b.falhas, c: "var(--s3)" },
+      { n: "Mão de obra", v: b.mao, c: "var(--s4)" },
+      { n: "Embalagem, outros materiais e envio", v: b.outros, c: "var(--s5)" },
+      { n: "Taxa fixa da Shopee", v: r.fixa, c: "var(--s6)" },
+      { n: "Comissão, impostos e extras", v: r.com + r.imp + r.ext, c: "var(--s7)" },
+      { n: "Lucro", v: Math.max(r.lucro, 0), c: "var(--s8)" }
+    ];
+    bar.innerHTML = itens.filter(function (i) { return i.v > 0; }).map(function (i) {
+      return '<i style="flex:' + i.v.toFixed(4) + ' 1 0;background:' + i.c + '" title="' + i.n + '"></i>';
+    }).join("");
+    legend.innerHTML = itens.map(function (i) {
+      var p = r.preco > 0 ? (i.v / r.preco) * 100 : 0;
+      return '<li><span class="dot" style="background:' + i.c + '"></span><span>' + i.n + '</span><span class="v">' + brl.format(i.v) + '</span><span class="p">' + pct1.format(p) + '%</span></li>';
+    }).join("") + '<li class="total"><span></span><span>Preço de venda</span><span class="v">' + brl.format(r.preco) + '</span><span class="p">100,0%</span></li>';
+
+    document.getElementById("linhaTaxa").innerHTML = "Taxa da Shopee aplicada: <b>" + pctN.format(r.t.com) + "% + " + brl.format(r.t.fixa) + "</b> por venda" + (r.multi ? " (faixa a partir de " + brl.format(r.t.lo) + ")" : "") + ".";
+    if (d.desconto > 0) {
+      var pt = arred(r.preco / (1 - Math.min(d.desconto, 90) / 100), d.arredonda);
+      document.getElementById("linhaTabela").innerHTML = "Para dar " + pctN.format(d.desconto) + "% de desconto e manter o preço sugerido, anuncie por <b>" + brl.format(pt) + "</b>.";
+    } else set("linhaTabela", "");
+    document.getElementById("linhaCusto").innerHTML = "Custo para produzir e entregar a peça: <b>" + brl.format(b.total) + "</b> (" + pctN.format(b.gramas) + " g de filamento, " + pctN.format(b.horasPeca) + " h de impressora).";
+    opcoes(d); kits(d);
+  }
+
+  function opcoes(d) {
+    var base = [0, 10, 15, 20, 25, 30, 40, 50];
+    if (base.indexOf(d.margem) < 0) base.push(d.margem);
+    base.sort(function (a, b) { return a - b; });
+    var rows = base.map(function (m) {
+      var r = resolver(d, m, 0);
+      var tag = m === 0 ? "equilíbrio, sem lucro" : "";
+      if (m === d.margem) tag = "sua meta";
+      return '<tr class="' + (m === d.margem ? "meta" : "") + '"><td>' + pctN.format(m) + '%<span class="tag">' + tag + '</span></td><td>' + (r.erro ? "–" : brl.format(r.preco)) + '</td><td>' + (r.erro ? "–" : brl.format(r.lucro)) + '</td><td>' + (r.erro ? "–" : brl.format(r.porHora) + "/h") + '</td></tr>';
+    }).join("");
+    document.getElementById("opcoes").innerHTML = '<table><thead><tr><th>Margem</th><th>Preço</th><th>Lucro</th><th>Lucro por hora</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  function qtds(s) {
+    var out = [];
+    String(s || "").split(/[^0-9]+/).forEach(function (x) { var n = parseInt(x, 10); if (n >= 2 && n <= 999 && out.indexOf(n) < 0) out.push(n); });
+    out.sort(function (a, b) { return a - b; });
+    return out.slice(0, 8);
+  }
+
+  function kits(d) {
+    enc(d);
+    var box = document.getElementById("kits");
+    var p1 = resolver(d, d.margem, d.horaalvo, 1);
+    var qs = qtds(d.kitqtd);
+    if (p1.erro) { box.innerHTML = '<p class="empty">Corrija os percentuais para ver os kits.</p>'; return; }
+    if (!qs.length) { box.innerHTML = '<p class="empty">Digite quantidades de 2 ou mais, separadas por vírgula.</p>'; return; }
+    var desc = Math.min(d.kitdesc, 90);
+    var linhas = ['<tr><td>1 unidade (avulso)</td><td>' + brl.format(p1.preco) + '</td><td>' + brl.format(p1.preco) + '</td><td>–</td><td>' + brl.format(p1.preco) + '</td><td class="' + (p1.lucro >= 0 ? "pos" : "neg") + '">' + brl.format(p1.lucro) + '</td><td>' + pct1.format(p1.mreal * 100) + '%</td></tr>'];
+    qs.forEach(function (n) {
+      var a = resolver(d, d.margem, d.horaalvo, n);
+      if (a.erro) { linhas.push('<tr><td>Kit com ' + n + '</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>'); return; }
+      var avulso = n * p1.preco;
+      var maxDesc = Math.max(0, (1 - a.preco / avulso) * 100);
+      var pd = arred(avulso * (1 - desc / 100), d.arredonda);
+      var av = avaliar(d, pd, n);
+      linhas.push('<tr><td>Kit com ' + n + '</td><td>' + brl.format(a.preco) + '</td><td>' + brl.format(a.preco / n) + '</td><td>' + pct1.format(maxDesc) + '%</td><td><b>' + brl.format(pd) + '</b></td><td class="' + (av.lucro >= 0 ? "pos" : "neg") + '">' + brl.format(av.lucro) + '</td><td class="' + (av.mreal * 100 >= d.margem - 0.05 ? "" : "neg") + '">' + pct1.format(av.mreal * 100) + '%</td></tr>');
+    });
+    box.innerHTML = '<table class="kit"><thead><tr><th>Kit</th><th>Preço na sua margem</th><th>Por unidade</th><th>Desconto máximo mantendo a margem</th><th>Preço com ' + pctN.format(desc) + '% de desconto</th><th>Lucro com desconto</th><th>Margem com desconto</th></tr></thead><tbody>' + linhas.join("") + '</tbody></table>';
+  }
+
+  // Encomenda sob medida: venda direta, sem comissão de marketplace, com modelagem fixa e pedido mínimo.
+  function encomenda(d, n) {
+    var b = custos(d, n);
+    var modelagem = d.enchoras * d.encvh;
+    var pct = (d.imposto + d.encpag) / 100;
+    var div = 1 - pct - d.margem / 100;
+    if (div <= 0.0001) return { erro: true };
+    var up = 1 + d.encurg / 100;
+    var p1 = (b.total + modelagem) / div * up;
+    var p2 = d.horaalvo > 0 ? (b.total + modelagem + d.horaalvo * b.horasPeca) / (1 - pct) * up : 0;
+    var calc = arred(Math.max(p1, p2), d.arredonda);
+    var preco = Math.max(calc, d.encmin);
+    var lucro = preco - b.total - modelagem - preco * pct;
+    return {
+      erro: false, b: b, modelagem: modelagem, calc: calc, preco: preco, minAp: d.encmin > calc, lucro: lucro,
+      mreal: preco > 0 ? lucro / preco : 0, unit: preco / n, sinal: preco * Math.min(d.encsinal, 100) / 100
+    };
+  }
+
+  function qtdsEnc(s, n) {
+    var out = [n];
+    String(s || "").split(/[^0-9]+/).forEach(function (x) { var v = parseInt(x, 10); if (v >= 1 && v <= 9999 && out.indexOf(v) < 0) out.push(v); });
+    out.sort(function (a, b) { return a - b; });
+    if (out.length > 8) { var keep = out.slice(0, 8); if (keep.indexOf(n) < 0) { keep[7] = n; keep.sort(function (a, b) { return a - b; }); } out = keep; }
+    return out;
+  }
+
+  function enc(d) {
+    var box = document.getElementById("encres");
+    var n = Math.max(1, Math.round(d.encn));
+    var r = encomenda(d, n);
+    if (r.erro) { box.innerHTML = '<p class="empty">Impostos, taxa de pagamento e margem somam 100% ou mais. Reduza os percentuais para ver o orçamento.</p>'; return; }
+    var qmin = 0;
+    if (d.encmin > 0) {
+      for (var q = 1; q <= 500; q++) { var t = encomenda(d, q); if (!t.erro && t.calc >= d.encmin) { qmin = q; break; } }
+    }
+    var avisoMin = "";
+    if (r.minAp) avisoMin = "O pedido mínimo de <b>" + brl.format(d.encmin) + "</b> entrou no lugar do preço calculado (" + brl.format(r.calc) + ").";
+    else if (d.encmin > 0) avisoMin = "O preço calculado já passa do pedido mínimo de " + brl.format(d.encmin) + ".";
+    var avisoQtd = d.encmin > 0 ? (qmin > 1 ? "A partir de <b>" + qmin + " unidades</b> o preço calculado passa do mínimo." : (qmin === 1 ? "" : "Até 500 unidades o preço calculado não passa do mínimo.")) : "";
+    var html = '<div class="kpis k4">' +
+      '<div class="kpi"><small>Preço do pedido (' + n + ' un.)</small><b>' + brl.format(r.preco) + '</b></div>' +
+      '<div class="kpi"><small>Preço por unidade</small><b>' + brl.format(r.unit) + '</b></div>' +
+      '<div class="kpi"><small>Lucro do pedido</small><b class="' + (r.lucro >= 0 ? "pos" : "neg") + '">' + brl.format(r.lucro) + ' (' + pct1.format(r.mreal * 100) + '%)</b></div>' +
+      '<div class="kpi"><small>Sinal de ' + pctN.format(Math.min(d.encsinal, 100)) + '%</small><b>' + brl.format(r.sinal) + '</b></div></div>' +
+      '<div class="lines">' +
+      '<div>Custo para produzir e entregar: <b>' + brl.format(r.b.total + r.modelagem) + '</b>, sendo <b>' + brl.format(r.modelagem) + '</b> de modelagem e preparo (<b>' + brl.format(r.modelagem / n) + '</b> por peça).</div>' +
+      '<div>Saldo na entrega: <b>' + brl.format(r.preco - r.sinal) + '</b>.</div>' +
+      (avisoMin ? '<div>' + avisoMin + '</div>' : '') + (avisoQtd ? '<div>' + avisoQtd + '</div>' : '') + '</div>';
+    var qs = qtdsEnc(d.encqtd, n);
+    var linhas = qs.map(function (q) {
+      var a = encomenda(d, q);
+      if (a.erro) return '<tr><td>' + q + '</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td></td></tr>';
+      return '<tr class="' + (q === n ? "meta" : "") + '"><td>' + q + (q === 1 ? " unidade" : " unidades") + '</td><td>' + brl.format(a.preco) + '</td><td>' + brl.format(a.unit) + '</td><td class="' + (a.lucro >= 0 ? "pos" : "neg") + '">' + brl.format(a.lucro) + '</td><td>' + pct1.format(a.mreal * 100) + '%</td><td>' + brl.format(a.sinal) + '</td><td>' + (a.minAp ? "pedido mínimo" : "") + '</td></tr>';
+    }).join("");
+    html += '<h3>Comparar quantidades</h3><div class="tablewrap"><table class="kit"><thead><tr><th>Quantidade</th><th>Preço do pedido</th><th>Por unidade</th><th>Lucro</th><th>Margem</th><th>Sinal</th><th>Observação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>';
+    box.innerHTML = html;
+  }
+
+  function lista() {
+    var box = document.getElementById("lista");
+    if (!produtos.length) {
+      box.innerHTML = '<p class="empty">Nenhuma peça salva ainda. Ajuste os valores e toque em “Salvar na lista” para montar seu catálogo de preços.</p>';
+      return;
+    }
+    var rows = produtos.map(function (d, i) {
+      var r = resolver(d, d.margem, d.horaalvo);
+      var b = custos(d);
+      return '<tr class="' + (i === atual ? "on" : "") + '"><td>' + esc(d.nome) + '</td><td>' + pctN.format(b.gramas) + ' g</td><td>' + brl.format(b.total) + '</td><td><b>' + (r.erro ? "–" : brl.format(r.preco)) + '</b></td><td>' +
+        (r.erro ? "–" : brl.format(r.lucro)) + '</td><td>' + (r.erro ? "–" : brl.format(r.porHora) + "/h") + '</td><td>' + (r.erro ? "–" : pct1.format(r.mreal * 100) + "%") +
+        '</td><td><button class="link" data-a="abrir" data-i="' + i + '" type="button">Abrir</button><button class="link del" data-a="del" data-i="' + i + '" type="button">Excluir</button></td></tr>';
+    }).join("");
+    box.innerHTML = '<div class="tablewrap"><table class="wide"><thead><tr><th>Peça</th><th>Filamento</th><th>Custo</th><th>Preço</th><th>Lucro</th><th>Por hora</th><th>Margem</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  function aviso(t) {
+    var x = document.getElementById("toast"); x.textContent = t;
+    setTimeout(function () { if (x.textContent === t) x.textContent = ""; }, 3000);
+  }
+
+  document.addEventListener("input", pintar);
+  document.addEventListener("change", pintar);
+
+  document.getElementById("addcor").addEventListener("click", function () {
+    var rows = filasBox.querySelectorAll(".frow");
+    if (rows.length >= MAX_CORES) return;
+    var ult = rows[rows.length - 1];
+    addRow({ nome: "Cor " + (rows.length + 1), kg: ult ? pos(ult.querySelector(".f-kg").value) : "", g: "" });
+    pintar();
+    filasBox.lastChild.querySelector(".f-nome").focus();
+  });
+
+  filasBox.addEventListener("click", function (e) {
+    var b = e.target.closest(".f-del"); if (!b) return;
+    var rows = filasBox.querySelectorAll(".frow");
+    if (rows.length <= 1) return;
+    b.closest(".frow").remove();
+    pintar();
+  });
+
+  document.getElementById("salvar").addEventListener("click", function () {
+    var d = ler();
+    if (resolver(d, d.margem, d.horaalvo).erro) { aviso("Corrija os percentuais antes de salvar."); return; }
+    if (atual >= 0 && produtos[atual] && produtos[atual].nome === d.nome) { produtos[atual] = d; aviso("Peça atualizada."); }
+    else { produtos.push(d); atual = produtos.length - 1; aviso("Peça salva na lista."); }
+    persistirLista(); lista();
+  });
+
+  // Nova peça: limpa só o que muda de peça para peça e mantém preços de filamento, energia, taxas e meta.
+  document.getElementById("novo").addEventListener("click", function () {
+    atual = -1;
+    el.nome.value = "";
+    filasBox.querySelectorAll(".f-g").forEach(function (i) { i.value = ""; });
+    el.extra.value = ""; el.horas.value = ""; el.pecas.value = 1;
+    el.outros.value = 0;
+    pintar(); lista(); el.nome.focus();
+  });
+
+  document.getElementById("lista").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var i = parseInt(b.getAttribute("data-i"), 10);
+    if (b.getAttribute("data-a") === "abrir") { atual = i; carregar(produtos[i]); lista(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    if (b.getAttribute("data-a") === "del") {
+      produtos.splice(i, 1);
+      if (atual === i) atual = -1; else if (atual > i) atual--;
+      persistirLista(); lista(); aviso("Peça excluída.");
+    }
+  });
+
+  document.getElementById("copiar").addEventListener("click", function () {
+    if (!produtos.length) { aviso("Salve ao menos uma peça para copiar."); return; }
+    function f(n) { return n.toFixed(2).replace(".", ","); }
+    var txt = ["Peça\tFilamento (g)\tCusto\tPreço\tLucro\tLucro por hora\tMargem"].concat(produtos.map(function (d) {
+      var r = resolver(d, d.margem, d.horaalvo), b = custos(d);
+      return [d.nome, f(b.gramas), f(b.total), r.erro ? "" : f(r.preco), r.erro ? "" : f(r.lucro), r.erro ? "" : f(r.porHora), r.erro ? "" : (r.mreal * 100).toFixed(1).replace(".", ",") + "%"].join("\t");
+    })).join("\n");
+    function ok() { aviso("Tabela copiada. Cole em uma planilha."); }
+    function falha() {
+      var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { aviso("Não foi possível copiar."); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, falha); else falha();
+  });
+
+  setRows(FIL_DEF);
+  try { var salvo = JSON.parse(localStorage.getItem("calc3d-form") || "null"); if (salvo && typeof salvo === "object") carregar(salvo); } catch (e) {}
+  pintar(); lista();
+})();
+</script>
+
+</html>
